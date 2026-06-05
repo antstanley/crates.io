@@ -4,20 +4,59 @@
 @import './shared/sort-by.css';
 @import './shared/typography.css';
 
-@import '@fontsource/fira-sans/300.css';
-@import '@fontsource/fira-sans/400.css';
-@import '@fontsource/fira-sans/400-italic.css';
-@import '@fontsource/fira-sans/500.css';
-@import '@fontsource/fira-sans/600.css';
-@import '@fontsource/fira-sans/700.css';
-@import '@fontsource/fira-mono/400.css';
-@import '@fontsource/fira-mono/700.css';
-
 /*
  * The `normalize.css` file does not use CSS layers, so we need to vendor it
  * with a layer to ensure it is applied before our global styles.
  */
 @import './normalize.css';
+
+/*
+ * Geist + Geist Mono (Vercel, OFL) — the npmx type families. Vendored from the
+ * npmx design system. Geist Mono is the heading / code / chrome face; Geist is
+ * the body / UI face.
+ */
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/fonts/Geist-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/GeistMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/GeistMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../assets/fonts/GeistMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
 
 @layer global {
   :root {
@@ -46,7 +85,50 @@
     --yellow800: hsl(44, 67%, 20%);
     --yellow900: hsl(44, 30%, 23%);
 
-    --header-bg-color: light-dark(hsl(115, 31%, 20%), #141413);
+    /* ====================================================================
+       npmx design foundations — near-monochrome OKLCH surfaces, a single
+       user-customizable accent (sky), depth from borders not shadows.
+       Dark-first by design; light parity provided. light-dark(LIGHT, DARK).
+       ==================================================================== */
+
+    /* surfaces — neutral grays, raised in steps (bg → subtle → muted → elevated) */
+    --bg: light-dark(oklch(1 0 0), oklch(0.171 0 0));
+    --bg-subtle: light-dark(oklch(0.979 0.001 286.375), oklch(0.198 0 0));
+    --bg-muted: light-dark(oklch(0.955 0.001 286.76), oklch(0.236 0 0));
+    --bg-elevated: light-dark(oklch(0.94 0.002 287.29), oklch(0.266 0 0));
+
+    /* text */
+    --fg: light-dark(oklch(0.146 0 0), oklch(0.982 0 0));
+    --fg-muted: light-dark(oklch(0.398 0 0), oklch(0.749 0 0));
+    --fg-subtle: light-dark(oklch(0.48 0 0), oklch(0.673 0 0));
+
+    /* borders & separators — used everywhere; brighten on interaction */
+    --border: light-dark(oklch(0.8514 0 0), oklch(0.269 0 0));
+    --border-subtle: light-dark(oklch(0.922 0 0), oklch(0.239 0 0));
+    --border-hover: light-dark(oklch(0.715 0 0), oklch(0.371 0 0));
+
+    /* accent — npmx "sky"; the single splash of color (focus, links, active nav) */
+    --accent: light-dark(oklch(0.5 0.16 247.27), oklch(0.787 0.128 230.318));
+    --accent-hover: light-dark(oklch(0.42 0.16 247.27), oklch(0.86 0.1 225));
+    --accent-muted: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+
+    /* accent swatch palette (the 7 presets users could pick) */
+    --swatch-sky: var(--accent);
+    --swatch-coral: light-dark(oklch(0.56 0.17 10.75), oklch(0.704 0.177 14.75));
+    --swatch-amber: light-dark(oklch(0.58 0.18 46.34), oklch(0.828 0.165 84.429));
+    --swatch-emerald: light-dark(oklch(0.51 0.13 162.4), oklch(0.792 0.153 166.95));
+    --swatch-violet: light-dark(oklch(0.56 0.13 282.067), oklch(0.78 0.148 286.067));
+    --swatch-magenta: light-dark(oklch(0.56 0.14 325), oklch(0.78 0.15 330));
+
+    /* corner radii — moderate; never pill-shaped buttons */
+    --radius-sm: 3px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-full: 9999px;
+
+    /* The page background is now the flat npmx surface (was dark green). */
+    --header-bg-color: var(--bg);
 
     --transition-x-slow: 1000ms;
     --transition-slow: 500ms;
@@ -55,19 +137,22 @@
     --transition-x-fast: 50ms;
     --transition-instant: 0ms;
 
-    --font-heading: 'Fira Sans', sans-serif;
-    --font-body: var(--font-heading);
+    /* Geist (sans) for body/UI, Geist Mono for headings/code/chrome — the npmx signature. */
+    --font-heading: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-body: 'Geist', system-ui, -apple-system, sans-serif;
     --font-monospace:
-      'Fira Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
-    --main-color: light-dark(#383838, #f9f7ec);
-    --main-color-light: light-dark(#858585, #a6a6a6);
-    --main-shadow-color: light-dark(var(--green900), hsl(111, 10%, 8%));
-    --main-bg: light-dark(#f9f7ec, hsl(0, 1%, 19%));
-    --main-bg-dark: light-dark(#edebdd, #141413);
-    --gray-border: light-dark(#d5d3cb, #666561);
-    --link-color: light-dark(#00ac5b, #04da75);
-    --link-hover-color: light-dark(#007940, #00f27f);
+    /* Semantic vars remapped onto the npmx foundations so the whole app inherits
+       the new look. Names are kept for backwards compatibility. */
+    --main-color: var(--fg);
+    --main-color-light: var(--fg-muted);
+    --main-shadow-color: transparent; /* npmx has no drop shadows; depth = border + surface */
+    --main-bg: var(--bg);
+    --main-bg-dark: var(--bg-muted);
+    --gray-border: var(--border);
+    --link-color: var(--accent);
+    --link-hover-color: var(--accent-hover);
 
     --placeholder-bg: hsl(212, 7%, 57%);
     --placeholder-bg2: hsl(213, 16%, 75%);
@@ -121,6 +206,7 @@
 
   body {
     background-color: var(--header-bg-color);
+    color: var(--fg);
     font-family: var(--font-body);
     font-size: 16px;
     display: flex;
@@ -132,7 +218,17 @@
   h2,
   h3,
   h4 {
+    /* Headings in Geist Mono medium — a signature npmx move. */
     font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* Focus is always visible — accent outline, 2px, offset 2px (npmx). Individual
+     components may override with their own treatment. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   h1 {

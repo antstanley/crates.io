@@ -39,18 +39,18 @@
     white-space: nowrap;
   }
 
+  /* Thin chevron drawn with borders (npmx-style), rotating open/closed. */
   .arrow {
     margin-left: var(--space-2xs);
-    font-size: 50%;
-    display: inline-block;
-    vertical-align: middle;
+    width: 0.42em;
+    height: 0.42em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.12em) rotate(45deg);
+    transition: transform var(--transition-fast);
   }
 
-  .arrow::after {
-    content: '\25BC'; /* ▼ */
-  }
-
-  .active .arrow::after {
-    content: '\25B2'; /* ▲ */
+  .active .arrow {
+    transform: translateY(0.08em) rotate(225deg);
   }
 </style>

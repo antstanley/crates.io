@@ -126,13 +126,11 @@
 
 <style>
   .header {
-    --shadow: 0 2px 3px light-dark(hsla(51, 50%, 44%, 0.35), #232321);
-
     padding: var(--space-s) var(--space-m);
-    background-color: light-dark(white, #141413);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
     margin-bottom: var(--space-s);
-    border-radius: 5px;
-    box-shadow: var(--shadow);
+    border-radius: var(--radius-lg);
   }
 
   .heading {
@@ -193,14 +191,19 @@
       align-items: center;
       gap: var(--space-4xs);
       padding: var(--space-4xs) var(--space-xs);
-      color: var(--main-color-light);
-      background: var(--main-bg);
-      border-radius: 99999px;
+      font-family: var(--font-monospace);
+      color: var(--fg-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       white-space: nowrap;
-      transition: color var(--transition-fast);
+      transition:
+        color var(--transition-fast),
+        border-color var(--transition-fast);
 
       &:hover {
-        color: var(--main-color);
+        color: var(--fg);
+        border-color: var(--border-hover);
       }
     }
   }

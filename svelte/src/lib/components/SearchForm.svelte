@@ -64,6 +64,9 @@
   class:size-big={size === 'big'}
   onsubmit={search}
 >
+  <!-- The `/` hint mirrors npmx (and crates.io's `/` focus shortcut). -->
+  <span class="search-slash" aria-hidden="true">/</span>
+
   <!-- Large screen input with keyboard shortcut hint -->
   <input
     bind:this={inputElement}
@@ -71,7 +74,7 @@
     inputmode="search"
     class="input-lg"
     name="q"
-    placeholder="Type 'S' or '/' to search"
+    placeholder="search crates..."
     autocorrect="off"
     bind:value={searchFormContext.value}
     required
@@ -85,63 +88,83 @@
     inputmode="search"
     class="input-sm"
     name="q"
-    placeholder="Search"
+    placeholder="search..."
     autocorrect="off"
     bind:value={searchFormContext.value}
     required
     aria-label="Search"
   />
 
-  <button type="submit" class="submit-button button-reset">
-    <span class="sr-only">Search</span>
+  <button type="submit" class="submit-button button-reset" aria-label="Search">
     <Icon class="i-mdi:magnify" />
+    <span class="submit-label" aria-hidden="true">search</span>
   </button>
 </form>
 
 <style>
   .form {
-    --border-radius: 5000px;
+    --border-radius: var(--radius-lg);
     --submit-icon-size: 1.5em;
-    --submit-button-padding-left: var(--space-3xs);
-    --submit-button-padding-right: var(--space-2xs);
-    --submit-button-width: calc(
-      var(--submit-button-padding-left) + var(--submit-icon-size) + var(--submit-button-padding-right)
-    );
+    /* gap between the inset button and the input edges */
+    --btn-inset: var(--space-3xs);
+    --submit-button-padding-x: var(--space-2xs);
     --input-padding: var(--space-3xs);
-    --input-padding-left: var(--space-xs);
-    --input-padding-right: calc(var(--submit-button-width) + var(--input-padding));
+    --slash-left: 12px;
+    --input-padding-left: 28px;
+    /* clear the inset (icon-only) button */
+    --input-padding-right: 42px;
 
     position: relative;
+    display: flex;
+    align-items: center;
     font-size: calc(var(--space-s) * 0.9);
 
     &.size-big {
-      --input-padding: 8px;
-      --input-padding-left: 16px;
-      --submit-button-padding-left: 10px;
-      --submit-button-padding-right: 13px;
+      --border-radius: var(--radius-xl);
+      --btn-inset: 6px;
+      --submit-button-padding-x: 14px;
+      --input-padding: 14px;
+      --slash-left: 18px;
+      --input-padding-left: 40px;
+      /* clear the inset icon + "search" label button */
+      --input-padding-right: 120px;
 
       font-size: var(--space-s);
     }
   }
 
+  .search-slash {
+    position: absolute;
+    left: var(--slash-left);
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-monospace);
+    color: var(--fg-subtle);
+    pointer-events: none;
+    line-height: 1;
+  }
+
   .input-lg,
   .input-sm {
-    --search-form-focus-shadow: 0 0 0 var(--space-3xs) var(--yellow500);
-
-    border: none;
-    color: light-dark(black, var(--main-color));
-    background: light-dark(white, hsl(0, 1%, 19%));
+    font-family: var(--font-monospace);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: var(--bg-subtle);
     width: 100%;
     padding: var(--input-padding) var(--input-padding-right) var(--input-padding) var(--input-padding-left);
     border-radius: var(--border-radius);
-    box-shadow: 1px 2px 4px 0 light-dark(var(--green900), hsl(111, 10%, 8%));
-    transition: box-shadow var(--transition-fast);
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
+
+    &::placeholder {
+      color: var(--fg-subtle);
+    }
 
     &:focus {
       outline: none;
-      box-shadow:
-        var(--search-form-focus-shadow),
-        1px 2px 3px 4px var(--green900);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
   }
 
@@ -159,26 +182,42 @@
     }
   }
 
+  /* Inset, fully-rounded button floating inside the input — matches npmx. */
   .submit-button {
     position: absolute;
-    /* see https://github.com/rust-lang/crates.io/issues/8677 🤷 */
-    right: -1px;
-    top: 0;
-    bottom: 0;
-    display: inline-grid;
-    place-items: center;
-    padding-left: var(--submit-button-padding-left);
-    padding-right: var(--submit-button-padding-right);
-    color: white;
-    background-color: var(--yellow500);
-    border-top-right-radius: var(--border-radius);
-    border-bottom-right-radius: var(--border-radius);
+    right: var(--btn-inset);
+    top: var(--btn-inset);
+    bottom: var(--btn-inset);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3xs);
+    padding-inline: var(--submit-button-padding-x);
+    font-family: var(--font-monospace);
+    color: var(--bg);
+    background-color: var(--fg);
+    border-radius: var(--radius-md);
     cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast);
 
     --icon-size: var(--submit-icon-size);
 
     &:hover {
-      background-color: var(--yellow700);
+      color: var(--bg);
+      background-color: var(--accent);
     }
+  }
+
+  /* The "search" word only appears on the large hero button. */
+  .submit-label {
+    display: none;
+    font-size: 0.9em;
+    padding-right: var(--space-3xs);
+  }
+
+  .size-big .submit-label {
+    display: inline;
   }
 </style>

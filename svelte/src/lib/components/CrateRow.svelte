@@ -104,14 +104,21 @@
 
 <style>
   .crate-row {
-    --shadow: 0 1px 3px light-dark(hsla(51, 90%, 42%, 0.35), #232321);
-
     display: flex;
     flex-wrap: wrap;
     padding: var(--space-s-m) var(--space-m-l);
-    background-color: light-dark(white, #141413);
-    border-radius: var(--space-3xs);
-    box-shadow: var(--shadow);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    /* npmx cards lift on hover via a brighter surface + brighter border. */
+    &:hover {
+      background-color: var(--bg-muted);
+      border-color: var(--border-hover);
+    }
   }
 
   .description-box {
@@ -122,9 +129,10 @@
 
   .name {
     color: var(--main-color);
-    font-weight: bold;
+    font-family: var(--font-monospace);
+    font-weight: 500;
     text-decoration: none;
-    font-size: 120%;
+    font-size: 115%;
     overflow-wrap: break-word;
   }
 

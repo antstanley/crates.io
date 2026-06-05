@@ -1,16 +1,27 @@
 <script lang="ts">
+  import type { ColorScheme } from '$lib/color-scheme.svelte';
+
   import { resolve } from '$app/paths';
   import { format } from 'date-fns/format';
 
+  import { getColorScheme } from '$lib/color-scheme.svelte';
   import { getSession } from '$lib/utils/session.svelte';
-  import ColorSchemeMenu from './ColorSchemeMenu.svelte';
   import * as Dropdown from './dropdown';
   import Icon from './Icon.svelte';
   import LoadingSpinner from './LoadingSpinner.svelte';
   import SearchForm from './SearchForm.svelte';
   import UserAvatar from './UserAvatar.svelte';
+  import Wordmark from './Wordmark.svelte';
 
   const SUDO_SESSION_DURATION_MS = 6 * 60 * 60 * 1000;
+
+  let colorScheme = getColorScheme();
+
+  const THEMES: { mode: ColorScheme; iconClass: string }[] = [
+    { mode: 'light', iconClass: 'i-heroicons:sun' },
+    { mode: 'dark', iconClass: 'i-heroicons:moon' },
+    { mode: 'system', iconClass: 'i-mdi:circle-half-full' },
+  ];
 
   interface Props {
     hero?: boolean;
@@ -33,27 +44,82 @@
   function disableSudo() {
     session.setSudo(0);
   }
+
+  // The "jump to…" launcher focuses the page's search input (the hero search on
+  // the home page, the header search elsewhere). ⌘K / Ctrl+K does the same.
+  function focusSearch() {
+    let el = document.querySelector('[data-test-search-input]');
+    if (el instanceof HTMLElement) el.focus();
+  }
+
+  function handleJumpKey(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && (event.key === 'k' || event.key === 'K')) {
+      event.preventDefault();
+      focusSearch();
+    }
+  }
 </script>
+
+<svelte:window onkeydown={handleJumpKey} />
+
+{#snippet themeOptions()}
+  <div class="theme-row" role="group" aria-label="Theme">
+    {#each THEMES as t (t.mode)}
+      <button
+        type="button"
+        class="theme-option button-reset"
+        class:selected={colorScheme.scheme === t.mode}
+        aria-pressed={colorScheme.scheme === t.mode}
+        data-test-color-scheme={t.mode}
+        onclick={() => colorScheme.setScheme(t.mode)}
+      >
+        <Icon class={t.iconClass} />
+        <span>{t.mode}</span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
 
 <header class="header" class:hero>
   <div class="header-inner">
-    <a href={resolve('/')} class="index-link">
-      <enhanced:img src="$lib/assets/cargo.png?w=38;76;114" role="none" alt="" class="logo" sizes="38px" />
-      crates.io
-    </a>
+    {#if hero}
+      <!-- Home: a command launcher sits where the logo/search would be, mirroring npmx. -->
+      <button type="button" class="jump-to" onclick={focusSearch} data-test-jump-to>
+        jump to ... <kbd>⌘K</kbd>
+      </button>
+    {:else}
+      <a href={resolve('/')} class="index-link">
+        <Wordmark />
+      </a>
 
-    <div class="search-form">
-      <h1 class="hero-title">The Rust community&rsquo;s crate registry</h1>
-
-      <SearchForm size={hero ? 'big' : undefined} autofocus={hero} />
-    </div>
+      <div class="search-form">
+        <SearchForm />
+      </div>
+    {/if}
 
     <nav class="nav">
-      <ColorSchemeMenu class="color-scheme-menu" />
+      <!-- Visual parity with npmx; `compare` has no crates.io equivalent yet. -->
+      <button type="button" class="nav-action" data-test-compare>
+        compare <kbd>c</kbd>
+      </button>
+
+      <Dropdown.Root data-test-settings-menu>
+        <Dropdown.Trigger class="nav-action" hideArrow data-test-settings-toggle>
+          settings <kbd>,</kbd>
+        </Dropdown.Trigger>
+
+        <Dropdown.Content class="settings-card">
+          <div class="settings-panel">
+            <div class="settings-label">theme</div>
+            {@render themeOptions()}
+            <a href={resolve('/settings')} class="settings-account" data-test-settings-link>Account settings</a>
+          </div>
+        </Dropdown.Content>
+      </Dropdown.Root>
 
       {#if currentUser}
         <Dropdown.Root data-test-user-menu>
-          <Dropdown.Trigger class="button-reset" data-test-toggle>
+          <Dropdown.Trigger class="nav-action user-trigger" data-test-toggle>
             {#if isSudoEnabled}
               <span class="sr-only">Admin mode active</span>
               <div class="wizard-hat" aria-hidden="true" data-test-wizard-hat>🧙</div>
@@ -118,26 +184,51 @@
           </Dropdown.Menu>
         </Dropdown.Root>
       {:else}
-        <button
-          type="button"
-          class="login-button button-reset"
-          disabled={isLoggingIn}
-          data-test-login-button
-          onclick={() => session.login()}
-        >
-          {#if isLoggingIn}
-            <LoadingSpinner class="spinner" />
-          {:else}
-            <Icon class="i-mdi:lock" />
-          {/if}
-          Log in with GitHub
-        </button>
+        <Dropdown.Root data-test-connect-menu>
+          <Dropdown.Trigger class="nav-action" data-test-connect-toggle>connect</Dropdown.Trigger>
+
+          <Dropdown.Content class="connect-card">
+            <ul class="connect-list" role="menu" aria-label="Connect">
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="connect-item button-reset"
+                  disabled={isLoggingIn}
+                  data-test-login-button
+                  onclick={() => session.login()}
+                >
+                  <span class="connect-icon">
+                    {#if isLoggingIn}
+                      <LoadingSpinner class="spinner" />
+                    {:else}
+                      <Icon class="i-simple-icons:github" />
+                    {/if}
+                  </span>
+                  <span class="connect-text">
+                    <span class="connect-title">Connect with Github</span>
+                    <span class="connect-sub">Manage crates &amp; owners</span>
+                  </span>
+                </button>
+              </li>
+
+              <!-- Placeholder: intentionally not wired up. -->
+              <li role="none">
+                <button type="button" role="menuitem" class="connect-item button-reset" data-test-atmosphere>
+                  <span class="connect-icon connect-icon--at" aria-hidden="true">@</span>
+                  <span class="connect-text">
+                    <span class="connect-title">Connect to Atmosphere</span>
+                    <span class="connect-sub">Social features &amp; identity</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </Dropdown.Content>
+        </Dropdown.Root>
       {/if}
     </nav>
 
     <div class="menu">
-      <ColorSchemeMenu class="color-scheme-menu" />
-
       <Dropdown.Root>
         <Dropdown.Trigger class="button-reset">Menu</Dropdown.Trigger>
         <Dropdown.Menu class="current-user-links">
@@ -176,6 +267,13 @@
               </button>
             </Dropdown.Item>
           {/if}
+
+          <Dropdown.Item class="theme-menu-item" style="border-top: 1px solid var(--gray-border)">
+            <div class="theme-block">
+              <div class="settings-label">theme</div>
+              {@render themeOptions()}
+            </div>
+          </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Root>
     </div>
@@ -187,6 +285,13 @@
     display: flex;
     justify-content: center;
     width: 100%;
+    /* Sticky, translucent npmx chrome — depth from a 1px border, not a shadow. */
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in oklch, var(--bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
   }
 
   .header-inner {
@@ -197,15 +302,18 @@
     align-items: center;
     column-gap: var(--space-m);
     width: 100%;
+    /* Align nav contents with the page's content column (the header's flex
+       parent centres it), instead of spanning the full viewport width. */
+    max-width: 960px;
     padding: var(--space-xs) var(--space-m);
-    color: white;
+    color: var(--fg);
 
     & a {
-      color: white;
+      color: var(--fg);
       text-decoration: none;
 
       &:hover {
-        color: white;
+        color: var(--fg);
       }
     }
 
@@ -222,17 +330,12 @@
         auto 1fr;
     }
 
+    /* Home: command launcher (left) + nav actions (right), like npmx. */
     .hero & {
-      grid-template:
-        'logo nav' auto
-        'search search' auto /
-        auto 1fr;
+      grid-template: 'jump nav' auto / auto 1fr;
 
       @media only screen and (max-width: 900px) {
-        grid-template:
-          'logo menu' auto
-          'search search' auto /
-          auto 1fr;
+        grid-template: 'menu' auto / 1fr;
       }
     }
   }
@@ -241,21 +344,6 @@
     grid-area: logo;
     display: flex;
     align-items: center;
-    font-family: var(--font-heading);
-    font-size: var(--space-m);
-    font-weight: bold;
-  }
-
-  /* `enhanced:img` wraps the logo in a `<picture>`. This collapses it so the
-     `<img>` stays the direct flex child and remains vertically centered. */
-  .index-link > :global(picture) {
-    display: contents;
-  }
-
-  .logo {
-    width: auto;
-    height: calc(var(--space-m) * 1.4);
-    margin-right: var(--space-xs);
   }
 
   .search-form {
@@ -268,22 +356,34 @@
     @media only screen and (max-width: 820px) {
       margin: var(--space-s) auto;
     }
-
-    .hero & {
-      padding: var(--space-l) 0 var(--space-l-xl);
-    }
   }
 
-  .hero-title {
-    display: none;
-    margin: 0 0 var(--space-m);
-    font-size: var(--space-m-l);
-    text-align: center;
-    color: white;
-    text-shadow: 1px 3px 2px var(--green900);
+  /* "jump to…" launcher — the one bordered button, npmx-style. */
+  .jump-to {
+    grid-area: jump;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-monospace);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-2xs) var(--space-s);
+    cursor: pointer;
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
 
-    .hero & {
-      display: block;
+    &:hover {
+      color: var(--fg);
+      border-color: var(--border-hover);
+    }
+
+    @media only screen and (max-width: 900px) {
+      display: none;
     }
   }
 
@@ -291,11 +391,118 @@
     grid-area: nav;
     display: flex;
     align-items: center;
+    gap: var(--space-s);
     justify-self: end;
 
     @media only screen and (max-width: 900px) {
       display: none;
     }
+  }
+
+  /* Borderless mono text actions with kbd hint chips (compare / settings / connect / user). */
+  .header :global(.nav-action) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-family: var(--font-monospace);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    background: none;
+    border: none;
+    padding: var(--space-3xs) 0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--transition-fast);
+  }
+
+  .header :global(.nav-action:hover),
+  .header :global(.nav-action.active) {
+    color: var(--fg);
+  }
+
+  kbd {
+    font-family: var(--font-monospace);
+    font-size: 0.6875rem;
+    line-height: 1;
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 5px;
+    color: var(--fg-subtle);
+  }
+
+  /* connect dropdown card */
+  .header :global(.connect-card) {
+    width: 280px;
+    right: 0;
+    left: auto;
+  }
+
+  .connect-list {
+    margin: 0;
+    padding: var(--space-3xs);
+    list-style: none;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    /* Popovers may use a faint shadow even though the system avoids them. */
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5);
+  }
+
+  .connect-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    width: 100%;
+    text-align: start;
+    padding: var(--space-2xs);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--bg-muted);
+      outline: none;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+  }
+
+  .connect-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--fg-muted);
+    font-family: var(--font-monospace);
+    font-size: 1rem;
+    --icon-size: 1.05em;
+  }
+
+  .connect-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .connect-title {
+    font-family: var(--font-monospace);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .connect-sub {
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
   }
 
   .menu {
@@ -309,35 +516,84 @@
     }
   }
 
-  .header :global(.color-scheme-menu) {
-    margin-right: var(--space-xs);
+  /* settings dropdown — theme switcher + account link */
+  .header :global(.settings-card) {
+    width: 220px;
+    right: 0;
+    left: auto;
   }
 
-  .login-button {
-    display: inline-flex;
-    align-items: center;
-    white-space: nowrap;
-    /* negative margin for larger click target */
-    margin: calc(var(--space-2xs) * -1);
+  .settings-panel {
     padding: var(--space-2xs);
-    cursor: pointer;
-    --icon-size: 1.25em;
-
-    &:disabled {
-      cursor: wait;
-    }
-
-    & :global(.spinner) {
-      --spinner-color: white;
-      --spinner-bg-color: rgba(255, 255, 255, 0.2);
-
-      margin-right: var(--space-2xs);
-    }
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5);
   }
 
-  .login-button :global(.icon) {
-    margin-right: var(--space-2xs);
-    opacity: 0.5;
+  .settings-label {
+    padding: var(--space-3xs) var(--space-3xs) var(--space-2xs);
+    font-family: var(--font-monospace);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg-subtle);
+  }
+
+  .theme-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3xs);
+  }
+
+  .theme-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs) var(--space-3xs);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: var(--font-monospace);
+    font-size: 0.6875rem;
+    text-transform: capitalize;
+    color: var(--fg-muted);
+    cursor: pointer;
+    --icon-size: 1.2em;
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .theme-option:hover {
+    background: var(--bg-muted);
+    color: var(--fg);
+  }
+
+  .theme-option.selected {
+    background: var(--bg-muted);
+    border-color: var(--border-hover);
+    color: var(--fg);
+  }
+
+  .settings-panel .settings-account {
+    display: block;
+    margin-top: var(--space-3xs);
+    padding: var(--space-2xs) var(--space-3xs) var(--space-3xs);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-monospace);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+
+  .settings-panel .settings-account:hover {
+    color: var(--fg);
+  }
+
+  /* theme block inside the mobile menu */
+  .theme-block {
+    padding: var(--space-2xs) var(--space-xs);
   }
 
   .wizard-hat {

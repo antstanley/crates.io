@@ -140,7 +140,6 @@
     position: relative;
     background-color: var(--main-bg);
     color: var(--main-color);
-    box-shadow: 0 0 6px 0 var(--main-shadow-color);
   }
 
   .inner-main {

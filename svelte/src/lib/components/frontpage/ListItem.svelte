@@ -72,37 +72,31 @@
 
 <style>
   .box {
-    --shadow: 0 2px 3px light-dark(hsla(51, 50%, 44%, 0.35), #232321);
-
     display: flex;
     align-items: center;
     width: 100%;
     height: var(--space-2xl);
     padding: 0 var(--space-s);
-    background-color: light-dark(white, #141413);
-    color: light-dark(#525252, #f9f7ec);
+    background-color: var(--bg-subtle);
+    color: var(--fg);
     text-decoration: none;
-    border-radius: var(--space-3xs);
-    box-shadow: var(--shadow);
-    transition: background-color var(--transition-slow);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition:
+      background-color var(--transition-fast),
+      border-color var(--transition-fast);
 
     &:focus-visible {
-      outline: none;
-      box-shadow:
-        0 0 0 3px var(--yellow500),
-        var(--shadow);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     &:hover,
     &:focus-visible {
-      color: light-dark(#525252, #f9f7ec);
-      background-color: light-dark(hsl(58deg 72% 97%), hsl(204, 3%, 11%));
+      color: var(--fg);
+      background-color: var(--bg-muted);
+      border-color: var(--border-hover);
       transition: background-color var(--transition-instant);
-    }
-
-    &:active {
-      transform: translateY(2px);
-      --shadow: inset 0 0 0 1px hsla(51, 50%, 44%, 0.15);
     }
   }
 
@@ -119,28 +113,31 @@
   }
 
   .title {
-    font-size: 16px;
+    font-family: var(--font-monospace);
+    font-weight: 500;
+    font-size: 15px;
   }
 
   .subtitle {
     margin-top: var(--space-3xs);
     font-size: 13px;
-    color: light-dark(rgb(118, 131, 138), #cccac2);
+    color: var(--fg-muted);
   }
 
   .box :global(.right) {
     height: var(--space-m);
     width: var(--space-m);
     margin-right: calc(-0.8 * var(--space-2xs));
-    color: light-dark(rgb(118, 131, 138), #cccac2);
+    color: var(--fg-subtle);
   }
 
   .version,
   .downloads {
     flex-shrink: 0;
     margin-left: var(--space-2xs);
+    font-family: var(--font-monospace);
     font-size: 13px;
-    color: light-dark(rgb(118, 131, 138), #cccac2);
+    color: var(--fg-muted);
   }
 
   .version {

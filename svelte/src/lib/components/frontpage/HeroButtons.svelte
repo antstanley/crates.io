@@ -24,7 +24,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-s);
-    border-bottom: 5px solid var(--gray-border);
+    border-bottom: 1px solid var(--border);
     margin-top: var(--space-s);
     padding-bottom: var(--space-l);
   }
@@ -34,7 +34,7 @@
   }
 
   .hero-button :global(.icon) {
-    color: #c4890e;
+    color: var(--accent);
     margin: -0.25em;
     margin-right: var(--space-3xs);
   }
